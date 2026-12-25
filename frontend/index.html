@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S. — Personal AI Command Interface</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Ambient Background Layers -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-cyan" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-amber" aria-hidden="true"></div>
+
+  <!-- Top Telemetry Header -->
+  <header class="topbar glass-bar">
+    <div class="topbar-brand">
+      <button
+        id="toggleLeftBtn"
+        class="icon-btn mobile-only"
+        type="button"
+        title="Toggle Memory Feed"
+        aria-label="Toggle Memory Feed"
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round" />
+        </svg>
+      </button>
+      <div class="brand-mark" aria-hidden="true">
+        <span class="brand-dot"></span>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">J.A.R.V.I.S.</span>
+        <span class="brand-subtitle">COMMAND INTERFACE // PHASE 1</span>
+      </div>
+    </div>
+
+    <div class="topbar-status">
+      <div class="status-pill" id="headerHealthPill" title="Backend & LLM API readiness">
+        <span class="status-dot dot-offline" id="headerHealthDot"></span>
+        <span id="headerHealthLabel">CONNECTING</span>
+      </div>
+      <div class="status-pill mono hidden-xs" id="headerModelPill" title="Active LLM model">
+        <span class="pill-k">MODEL</span>
+        <span class="pill-v" id="headerModelValue">—</span>
+      </div>
+      <div class="status-pill mono hidden-sm" id="headerLangPill" title="Detected input/output language parity mode">
+        <span class="pill-k">LANG</span>
+        <span class="pill-v" id="headerLangValue">ENGLISH</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button
+        id="refreshAllBtn"
+        class="icon-btn"
+        type="button"
+        title="Sync health & persistent memory"
+        aria-label="Sync health and persistent memory"
+      >
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36" stroke-linecap="round" />
+          <path d="M21 3v6h-6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <button
+        id="apiSettingsBtn"
+        class="icon-btn"
+        type="button"
+        title="Configure backend API URL"
+        aria-label="Configure backend API URL"
+      >
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </button>
+      <button
+        id="toggleRightBtn"
+        class="icon-btn mobile-only"
+        type="button"
+        title="Toggle Telemetry & Decision Critic"
+        aria-label="Toggle Telemetry and Decision Critic"
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M4 18h16M4 12h10M4 6h16" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- API Endpoint Popover -->
+  <div id="apiConfigPopover" class="popover glass-card hidden" role="dialog" aria-label="Backend Endpoint Configuration">
+    <div class="popover-head">
+      <span class="mono">BACKEND ENDPOINT</span>
+      <button id="closePopoverBtn" class="icon-btn sm" type="button" aria-label="Close">×</button>
+    </div>
+    <label class="field-label" for="apiBaseInput">FastAPI Base URL</label>
+    <div class="popover-row">
+      <input
+        id="apiBaseInput"
+        class="text-input mono"
+        type="url"
+        placeholder="http://127.0.0.1:8000"
+      />
+      <button id="saveApiBaseBtn" class="btn btn-primary sm" type="button">Apply</button>
+    </div>
+    <p class="field-hint">Stored locally in your browser. Default: <code>http://127.0.0.1:8000</code></p>
+  </div>
+
+  <!-- Main 3-Column Command Workspace -->
+  <main class="workspace">
+    <!-- LEFT PANEL: Persistent Memory Feed -->
+    <aside id="leftPanel" class="panel glass-card left-panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">MEMORY FEED</h2>
+          <p class="panel-sub">Persistent facts &amp; decision log</p>
+        </div>
+        <div class="mini-tabs" role="tablist">
+          <button class="mini-tab active" data-mem-tab="facts" role="tab" aria-selected="true" type="button">Facts</button>
+          <button class="mini-tab" data-mem-tab="decisions" role="tab" aria-selected="false" type="button">Log</button>
+        </div>
+      </div>
+
+      <!-- Compact Counters -->
+      <div class="stat-strip">
+        <div class="stat-box">
+          <span class="stat-num mono" id="statActiveFacts">0</span>
+          <span class="stat-lbl">ACTIVE</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num mono" id="statSupersededFacts">0</span>
+          <span class="stat-lbl">VERSIONED</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num mono" id="statDecisions">0</span>
+          <span class="stat-lbl">DECISIONS</span>
+        </div>
+      </div>
+
+      <!-- Facts View -->
+      <div id="factsTabView" class="mem-view">
+        <div class="category-chips" id="categoryChips" aria-label="Filter facts by category"></div>
+        <div class="scroll-feed" id="factsList" aria-live="polite">
+          <div class="empty-state-sm">Loading persistent memory…</div>
+        </div>
+      </div>
+
+      <!-- Decisions Log View -->
+      <div id="decisionsTabView" class="mem-view hidden">
+        <div class="scroll-feed" id="decisionsList" aria-live="polite">
+          <div class="empty-state-sm">No recorded decisions yet.</div>
+        </div>
+      </div>
+
+      <!-- Quick Remember Form -->
+      <form id="rememberForm" class="remember-form">
+        <div class="form-head">
+          <span class="mono form-title">+ REMEMBER FACT</span>
+          <span class="form-badge">POST /remember</span>
+        </div>
+        <div class="form-row">
+          <select id="factCategorySelect" class="text-input sm" aria-label="Fact category">
+            <option value="career">career</option>
+            <option value="architecture">architecture</option>
+            <option value="preferences">preferences</option>
+            <option value="workflow">workflow</option>
+            <option value="learning">learning</option>
+            <option value="governance">governance</option>
+            <option value="security">security</option>
+            <option value="personal">personal</option>
+          </select>
+          <input
+            id="factDedupeInput"
+            class="text-input sm mono"
+            type="text"
+            placeholder="dedupe key (opt)"
+            maxlength="80"
+            aria-label="Optional deduplication key"
+          />
+        </div>
+        <textarea
+          id="factTextInput"
+          class="text-input fact-textarea"
+          rows="2"
+          placeholder="Add a durable fact (never silently overwrites)…"
+          required
+        ></textarea>
+        <div class="form-footer">
+          <span id="rememberFeedback" class="remember-feedback" aria-live="polite"></span>
+          <button id="rememberSubmitBtn" class="btn btn-primary sm" type="submit">Save Fact</button>
+        </div>
+      </form>
+    </aside>
+
+    <!-- CENTER STAGE: Arc-Reactor Core + Conversation Stream + Command Deck -->
+    <section class="center-stage">
+      <!-- Arc-Reactor Visualizer -->
+      <div class="reactor-header glass-card">
+        <div class="reactor-stage" id="reactorCore" data-state="idle" aria-live="polite">
+          <div class="reactor-ambient"></div>
+          <svg class="reactor-svg" viewBox="0 0 220 220" aria-hidden="true">
+            <defs>
+              <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="var(--core-bright)" stop-opacity="0.95" />
+                <stop offset="38%" stop-color="var(--core-color)" stop-opacity="0.55" />
+                <stop offset="72%" stop-color="var(--core-color)" stop-opacity="0.12" />
+                <stop offset="100%" stop-color="var(--core-color)" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+
+            <!-- Soft ambient fill -->
+            <circle cx="110" cy="110" r="102" fill="url(#coreGlow)" class="core-glow-circle" />
+
+            <!-- Outer thin telemetry ring -->
+            <circle cx="110" cy="110" r="98" class="ring ring-outer" stroke-dasharray="14 8 3 8" />
+
+            <!-- Outer counter-rotating segmented arcs -->
+            <g class="spin-slow-cw">
+              <circle cx="110" cy="110" r="88" class="ring ring-seg" stroke-dasharray="56 26 22 26" />
+            </g>
+
+            <!-- Tick ring -->
+            <g class="spin-slow-ccw">
+              <circle cx="110" cy="110" r="76" class="ring ring-ticks" stroke-dasharray="2 10" />
+            </g>
+
+            <!-- Inner reactive wave ring -->
+            <circle cx="110" cy="110" r="62" class="ring ring-wave" />
+            <circle cx="110" cy="110" r="54" class="ring ring-inner-seg" stroke-dasharray="28 14 10 14" />
+
+            <!-- Radial arc blades -->
+            <g class="reactor-blades">
+              <line x1="110" y1="62" x2="110" y2="76" />
+              <line x1="110" y1="144" x2="110" y2="158" />
+              <line x1="62" y1="110" x2="76" y2="110" />
+              <line x1="144" y1="110" x2="158" y2="110" />
+              <line x1="76" y1="76" x2="86" y2="86" />
+              <line x1="134" y1="134" x2="144" y2="144" />
+              <line x1="144" y1="76" x2="134" y2="86" />
+              <line x1="86" y1="134" x2="76" y2="144" />
+            </g>
+
+            <!-- Inner iris core -->
+            <circle cx="110" cy="110" r="34" class="core-shell" />
+            <circle cx="110" cy="110" r="24" class="core-energy" />
+            <circle cx="110" cy="110" r="11" class="core-nucleus" />
+          </svg>
+        </div>
+
+        <div class="reactor-meta">
+          <div class="reactor-state-row">
+            <span class="state-chip mono" id="reactorStateLabel">IDLE</span>
+            <span class="reactor-timer mono" id="reactorTimer">STANDBY</span>
+          </div>
+          <p class="reactor-caption" id="reactorCaption">
+            Awaiting directive — persistent memory &amp; strict language parity active.
+          </p>
+          <div class="wave-bars" id="reactorWaveBars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Conversation Stream -->
+      <div class="chat-stream glass-card" id="chatStream" role="log" aria-live="polite">
+        <div class="welcome-state" id="welcomeState">
+          <h3 class="welcome-title">Ready for Execution</h3>
+          <p class="welcome-sub">
+            Communicate naturally in <strong>Pure Tamil</strong>, <strong>Clean Tanglish</strong>, or <strong>Fluent English</strong>.
+            Responses match your exact input style using persistent local memory.
+          </p>
+          <div class="starter-grid">
+            <button class="starter-chip" data-mode="chat" data-prompt="Summarize my active career boundaries and top 3 priorities for this week." type="button">
+              <span class="starter-tag">EN · CHAT</span>
+              <span>Active priorities &amp; boundaries</span>
+            </button>
+            <button class="starter-chip" data-mode="chat" data-prompt="Enoda BI career-kku SQL data modeling epdi strong-ah practice pannalam?" type="button">
+              <span class="starter-tag">TANGLISH · CHAT</span>
+              <span>SQL modeling practice plan</span>
+            </button>
+            <button class="starter-chip" data-mode="chat" data-prompt="தரவு பகுப்பாய்வில் நட்சத்திர வரைபட (star schema) வடிவமைப்பின் மூன்று முக்கிய பயன்களைச் சுருக்கமாகக் கூறுங்கள்." type="button">
+              <span class="starter-tag">தமிழ் · CHAT</span>
+              <span>நட்சத்திர வரைபடப் பயன்கள்</span>
+            </button>
+            <button class="starter-chip" data-mode="decide" data-prompt="Should I add a heavy vector database to JARVIS right now instead of Markdown and JSON files?" type="button">
+              <span class="starter-tag amber">DECIDE · CRITIC</span>
+              <span>Vector DB vs file-first memory</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Command Deck -->
+      <form id="commandForm" class="command-deck glass-card">
+        <div class="deck-toolbar">
+          <div class="mode-selector" role="radiogroup" aria-label="Interaction mode">
+            <button type="button" class="mode-btn active" data-mode="chat" aria-pressed="true">
+              <span class="mode-dot"></span>Chat
+            </button>
+            <button type="button" class="mode-btn" data-mode="code" aria-pressed="false">
+              <span class="mode-dot"></span>Code
+            </button>
+            <button type="button" class="mode-btn" data-mode="decide" aria-pressed="false">
+              <span class="mode-dot"></span>Decide
+            </button>
+          </div>
+
+          <div class="deck-meta">
+            <span class="kbd-hint mono">Enter to send · Shift+Enter newline</span>
+            <button
+              id="clearChatBtn"
+              class="icon-btn sm"
+              type="button"
+              title="Clear screen view (persistent memory stays intact)"
+              aria-label="Clear conversation view"
+            >
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="deck-input-row">
+          <textarea
+            id="commandInput"
+            class="command-input"
+            rows="2"
+            placeholder="Issue a directive in English, Tanglish, or தமிழ்…"
+            aria-label="Command input"
+          ></textarea>
+
+          <div class="deck-buttons">
+            <button
+              id="micDisabledBtn"
+              class="mic-btn"
+              type="button"
+              disabled
+              title="Voice / STT / TTS is intentionally deferred in Phase 1"
+              aria-label="Microphone coming soon"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="9" y="2" width="6" height="12" rx="3" />
+                <path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8" stroke-linecap="round" />
+                <line x1="4" y1="4" x2="20" y2="20" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+              <span class="soon-badge mono">SOON</span>
+            </button>
+
+            <button id="sendBtn" class="send-btn" type="submit" title="Send directive (Enter)">
+              <span class="send-label">SEND</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- RIGHT PANEL: Telemetry & Decision Critic -->
+    <aside id="rightPanel" class="panel glass-card right-panel">
+      <!-- Telemetry Card -->
+      <div class="panel-section">
+        <div class="panel-header compact">
+          <div>
+            <h2 class="panel-title">SYSTEM TELEMETRY</h2>
+            <p class="panel-sub">Live API &amp; storage diagnostics</p>
+          </div>
+          <span class="mono telemetry-badge offline" id="telemetryStatusBadge">OFFLINE</span>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="tele-cell">
+            <span class="tele-k">PROVIDER</span>
+            <span class="tele-v mono" id="teleProvider">—</span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-k">MODEL</span>
+            <span class="tele-v mono" id="teleModel">—</span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-k">API KEY</span>
+            <span class="tele-v mono" id="teleApiKey">—</span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-k">LATENCY</span>
+            <span class="tele-v mono" id="teleLatency">—</span>
+          </div>
+        </div>
+
+        <!-- Storage Integrity Dots -->
+        <div class="storage-row" id="storageRow">
+          <span class="store-pill mono" data-file="profile_md">profile.md</span>
+          <span class="store-pill mono" data-file="facts_json">facts.json</span>
+          <span class="store-pill mono" data-file="decisions_md">decisions.md</span>
+          <span class="store-pill mono" data-file="rules_md">rules.md</span>
+        </div>
+
+        <!-- Mini Latency History Bars -->
+        <div class="latency-strip">
+          <span class="tele-k">REQUEST LATENCY HISTORY</span>
+          <div class="latency-bars" id="latencyBars" aria-label="Recent request latency bars"></div>
+        </div>
+
+        <!-- Issues / Warning Banner -->
+        <div id="telemetryAlerts" class="alert-box amber hidden" role="alert"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Decision Critic Readout -->
+      <div class="panel-section critic-section">
+        <div class="panel-header compact">
+          <div>
+            <h2 class="panel-title">DECISION CRITIC</h2>
+            <p class="panel-sub">Structured risk &amp; alignment audit</p>
+          </div>
+          <span id="criticVerdictBadge" class="verdict-pill standby mono">STANDBY</span>
+        </div>
+
+        <div id="criticContainer" class="critic-container">
+          <div class="critic-empty">
+            <div class="critic-empty-ring" aria-hidden="true"></div>
+            <p>Switch mode to <strong>Decide</strong> to evaluate a choice against your profile, active facts, and hard boundaries.</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Mobile Backdrop -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+
+  <!-- Toast Stack -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

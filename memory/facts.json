@@ -1,0 +1,79 @@
+[
+  {
+    "id": "fact-20261224-0001",
+    "category": "career",
+    "fact": "Primary career domain is IT, Data Analytics, and Business Intelligence (BI), prioritizing durable fundamentals (SQL, data modeling, analytics engineering, Python, business translation).",
+    "date": "2026-12-24T13:30:00+05:30",
+    "status": "active",
+    "version": 1,
+    "dedupe_key": "career.primary_domain",
+    "supersedes": null,
+    "superseded_by": null
+  },
+  {
+    "id": "fact-20261224-0002",
+    "category": "architecture",
+    "fact": "Phase 1 storage uses human-readable local files (Markdown and JSON) for persistent memory; heavy vector databases and voice/STT/TTS loops are explicitly out of scope.",
+    "date": "2026-12-24T13:30:00+05:30",
+    "status": "superseded",
+    "version": 1,
+    "dedupe_key": "architecture.phase1_storage",
+    "supersedes": null,
+    "superseded_by": "fact-20261224-0003"
+  },
+  {
+    "id": "fact-20261224-0003",
+    "category": "architecture",
+    "fact": "Phase 1 memory system stores rules in Markdown (rules/) and canonical profile, decisions, and versioned facts in Markdown/JSON (memory/) with no vector database and no voice/STT/TTS loops.",
+    "date": "2026-12-24T13:30:00+05:30",
+    "status": "active",
+    "version": 2,
+    "dedupe_key": "architecture.phase1_storage",
+    "supersedes": "fact-20261224-0002",
+    "superseded_by": null
+  },
+  {
+    "id": "fact-20261224-0004",
+    "category": "preferences",
+    "fact": "Assistant responses must match the user's input mode strictly across natural Pure Tamil, clean Tanglish, or fluent English with zero awkward mid-sentence mixing.",
+    "date": "2026-12-24T13:30:00+05:30",
+    "status": "active",
+    "version": 1,
+    "dedupe_key": "preferences.language_parity",
+    "supersedes": null,
+    "superseded_by": null
+  },
+  {
+    "id": "fact-20261224-0005",
+    "category": "workflow",
+    "fact": "Assistant operates execution-first: deliver complete, structured, high-signal outputs immediately with no filler, excuses, or vague placeholders.",
+    "date": "2026-12-24T13:30:00+05:30",
+    "status": "active",
+    "version": 1,
+    "dedupe_key": "workflow.execution_first",
+    "supersedes": null,
+    "superseded_by": null
+  },
+  {
+    "id": "fact-20261224-0006",
+    "category": "governance",
+    "fact": "Facts must never be silently overwritten or deleted. Updates append a new record with incremented version, matching dedupe_key, and explicit supersedes/superseded_by links while setting the prior record status to superseded. Duplicates with identical dedupe_key and normalized fact text are rejected.",
+    "date": "2026-12-24T13:30:00+05:30",
+    "status": "active",
+    "version": 1,
+    "dedupe_key": "governance.fact_versioning_policy",
+    "supersedes": null,
+    "superseded_by": null
+  },
+  {
+    "id": "fact-20261224-0007",
+    "category": "security",
+    "fact": "All provider API keys and secrets are supplied strictly via environment variables modeled in config.example.env and must never be hardcoded or committed in source or memory files.",
+    "date": "2026-12-24T13:30:00+05:30",
+    "status": "active",
+    "version": 1,
+    "dedupe_key": "security.no_hardcoded_secrets",
+    "supersedes": null,
+    "superseded_by": null
+  }
+]
