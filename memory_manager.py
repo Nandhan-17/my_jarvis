@@ -75,7 +75,7 @@ STOPWORDS = {
 DEFAULT_PROFILE_CONTENT = """# User Profile & Operating Context
 
 ## 1. Identity
-- **Name / Callsign:** `[REPLACE_WITH_NAME]`
+- **Name / Callsign:** `[Nandhan]`
 - **Assistant Callsign:** JARVIS
 - **Primary Timezone:** `Asia/Kolkata` (IST, UTC+05:30)
 
