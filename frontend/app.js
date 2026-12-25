@@ -1,12 +1,12 @@
 /* =====================================================================
    J.A.R.V.I.S. Command Interface — Frontend Controller
-   Wired to FastAPI backend (default: http://127.0.0.1:8000)
+   Wired to FastAPI backend (default: https://my-jarvis-backend-wn65.onrender.com)
    ===================================================================== */
 
 (() => {
   "use strict";
 
-  const DEFAULT_API_BASE = "http://127.0.0.1:8000";
+  const DEFAULT_API_BASE = "https://my-jarvis-backend-wn65.onrender.com";
   const STORAGE_KEY_API = "jarvis_api_base";
 
   const state = {
