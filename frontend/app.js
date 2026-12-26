@@ -1055,3 +1055,54 @@ if (input) input.placeholder = "Welcome home, sir.";
 
 const empty = document.querySelector(".ready-screen, .empty-state, .preset-grid, .starter-cards");
 if (empty) empty.innerHTML = "Welcome home, sir.";
+/* === Iron Man Welcome HUD Toggle (Uses Existing SVG Reactor) === */
+(() => {
+  const welcomeEl = document.getElementById("welcomeState");
+  const streamEl = document.getElementById("chatStream");
+  const sourceSvg = document.querySelector("#reactorCore .reactor-svg");
+  if (!welcomeEl || !streamEl) return;
+
+  function buildWelcomeHud() {
+    if (welcomeEl.dataset.imHudReady === "1") return;
+    welcomeEl.dataset.imHudReady = "1";
+
+    const clonedSvg = sourceSvg ? sourceSvg.cloneNode(true) : null;
+    welcomeEl.innerHTML = `
+      <div class="im-hud-silhouette"></div>
+      <div class="im-hud-reactor" aria-hidden="true"></div>
+      <div class="im-hud-greeting">Welcome home, sir.</div>
+      <div class="im-hud-sub">Systems online. Awaiting your command.</div>
+    `;
+
+    const mount = welcomeEl.querySelector(".im-hud-reactor");
+    if (mount && clonedSvg) {
+      clonedSvg.removeAttribute("id");
+      mount.appendChild(clonedSvg);
+    }
+  }
+
+  function syncWelcomeVisibility() {
+    const hasMessages = Array.from(streamEl.children).some(
+      (child) => child.id !== "welcomeState" && !child.classList.contains("hidden")
+    );
+
+    if (hasMessages) {
+      welcomeEl.classList.add("hidden");
+    } else {
+      buildWelcomeHud();
+      welcomeEl.classList.remove("hidden");
+    }
+  }
+
+  syncWelcomeVisibility();
+
+  const observer = new MutationObserver(syncWelcomeVisibility);
+  observer.observe(streamEl, { childList: true, subtree: false });
+
+  const form = document.getElementById("commandForm");
+  if (form) {
+    form.addEventListener("submit", () => {
+      welcomeEl.classList.add("hidden");
+    });
+  }
+})();
