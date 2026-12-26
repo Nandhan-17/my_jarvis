@@ -1937,145 +1937,90 @@ body {
     padding: 0 13px;
   }
 }
-/* === JARVIS Mobile Full-Screen Patch (Paste at the very bottom of style.css) === */
+/* === JARVIS Final Mobile Layout & Scroll Fix === */
 html,
-body {
-  margin: 0 !important;
-  padding: 0 !important;
-  width: 100% !important;
-  height: 100dvh !important;
-  min-height: 100dvh !important;
-  overflow: hidden !important;
-  background: #040b12 !important;
-  overscroll-behavior: none !important;
-}
-
-/* Remove outer white/light frame or elastic gap */
+body,
 #root,
 #app,
 .app,
 .app-shell,
 .jarvis-shell,
-.main-container,
 main {
-  width: 100% !important;
-  max-width: 100% !important;
-  height: 100dvh !important;
-  min-height: 100dvh !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: none !important;
-  border-radius: 0 !important;
-  background: #040b12 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #040b12;
+  overscroll-behavior: none;
 }
 
-/* Hide Mic (SOON) button cleanly */
+.topbar,
+.top-bar,
+.command-header,
+.jarvis-topbar,
+.idle-strip,
+.status-strip,
+.standby-banner,
+.ready-screen,
+.empty-state,
+.preset-grid,
+.starter-cards,
+.directive-dots,
 .mic-btn,
 .voice-btn,
-[data-mic],
-[aria-label*="mic" i],
-[aria-label*="voice" i],
-button:has(.mic-icon),
-button:has(.soon) {
+[data-mic] {
   display: none !important;
 }
 
+.jarvis-hero-row,
+.composer,
+.input-dock,
+.chat-input-bar,
+.footer-composer {
+  flex: 0 0 auto;
+  flex-shrink: 0;
+}
+
+.chat-feed,
+.messages,
+.conversation,
+.chat-history {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  padding: 14px 12px 18px;
+}
+
 @media (max-width: 768px) {
-  :root {
-    --safe-top: env(safe-area-inset-top, 0px);
-    --safe-bottom: env(safe-area-inset-bottom, 0px);
-  }
-
-  .topbar,
-  .header-status,
-  .jarvis-header {
-    padding: calc(10px + var(--safe-top)) 14px 10px !important;
-    gap: 12px !important;
-    background: #05111b !important;
-    border-bottom: 1px solid rgba(34, 211, 238, 0.16);
-  }
-
-  /* Arc Reactor bigger, animations untouched */
-  .arc-reactor,
-  .core-emblem,
-  .reactor-ring,
-  .arc-ring {
-    width: 92px !important;
-    height: 92px !important;
-    min-width: 92px !important;
-    flex-shrink: 0 !important;
-  }
-
-  .chat-feed,
-  .messages,
-  .conversation,
-  .chat-history {
-    flex: 1 1 auto !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-    overscroll-behavior-y: contain !important;
-    padding: 14px 12px 18px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    gap: 12px !important;
+  .jarvis-hero-row .arc-reactor,
+  .jarvis-hero-row .core-emblem,
+  .jarvis-hero-row .reactor-ring,
+  .jarvis-hero-row .arc-ring {
+    width: 84px;
+    height: 84px;
+    min-width: 84px;
   }
 
   .message,
   .bubble,
   .chat-row,
   .msg-card {
-    width: 100% !important;
-    max-width: 94% !important;
-    font-size: 16px !important;
-    line-height: 1.55 !important;
-    padding: 13px 15px !important;
-    border-radius: 16px !important;
-  }
-
-  .composer,
-  .input-dock,
-  .chat-input-bar,
-  .footer-composer {
-    width: 100% !important;
-    max-width: 100% !important;
-    padding: 10px 12px calc(10px + var(--safe-bottom)) !important;
-    background: rgba(5, 17, 27, 0.96) !important;
-    border-top: 1px solid rgba(34, 211, 238, 0.16);
-    box-sizing: border-box !important;
-  }
-
-  .input-row,
-  .composer-row {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 8px !important;
-    width: 100% !important;
+    font-size: 16px;
+    line-height: 1.55;
   }
 
   textarea,
   .prompt-input,
   input[type="text"] {
-    flex: 1 1 auto !important;
-    width: 100% !important;
-    font-size: 16px !important;
-    line-height: 1.45 !important;
-    min-height: 50px !important;
-    max-height: 130px !important;
-    border-radius: 14px !important;
-    text-align: left !important;
-  }
-
-  .send-btn {
-    min-width: 52px !important;
-    height: 50px !important;
-    border-radius: 14px !important;
-    flex-shrink: 0 !important;
+    font-size: 16px;
+    max-height: 110px;
   }
 }
