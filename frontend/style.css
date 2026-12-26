@@ -1938,47 +1938,90 @@ body {
   }
 }
 
-/* === JARVIS Exact Badge & Subtitle Patch (v2) === */
-.jarvis-pill-label {
-  display: inline-flex;
-  align-items: center;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #67e8f9;
+/* === JARVIS Final Mobile Layout & Scroll Fix === */
+html,
+body,
+#root,
+#app,
+.app,
+.app-shell,
+.jarvis-shell,
+main {
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #040b12;
+  overscroll-behavior: none;
 }
 
-.jarvis-subtitle-exact {
-  color: inherit;
-  font-family: inherit;
-  font-size: inherit;
-  line-height: inherit;
-  letter-spacing: inherit;
-}
-
-/* Hide STANDBY / dots / Ready-for-Execution presets cleanly */
-.standby-label,
-.directive-dots,
+.topbar,
+.top-bar,
+.command-header,
+.jarvis-topbar,
+.idle-strip,
+.status-strip,
+.standby-banner,
 .ready-screen,
 .empty-state,
 .preset-grid,
-.starter-cards {
+.starter-cards,
+.directive-dots,
+.mic-btn,
+.voice-btn,
+[data-mic] {
   display: none !important;
 }
 
-.jarvis-welcome-box {
-  padding: 20px 16px;
-  border-radius: 16px;
-  background: rgba(6, 20, 33, 0.85);
-  border: 1px solid rgba(34, 211, 238, 0.22);
-  color: #e6fbff;
-  text-align: center;
-  font-size: 16px;
-  line-height: 1.65;
+.jarvis-hero-row,
+.composer,
+.input-dock,
+.chat-input-bar,
+.footer-composer {
+  flex: 0 0 auto;
+  flex-shrink: 0;
 }
 
+.chat-feed,
+.messages,
+.conversation,
+.chat-history {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  padding: 14px 12px 18px;
+}
 
+@media (max-width: 768px) {
+  .jarvis-hero-row .arc-reactor,
+  .jarvis-hero-row .core-emblem,
+  .jarvis-hero-row .reactor-ring,
+  .jarvis-hero-row .arc-ring {
+    width: 84px;
+    height: 84px;
+    min-width: 84px;
+  }
 
+  .message,
+  .bubble,
+  .chat-row,
+  .msg-card {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  textarea,
+  .prompt-input,
+  input[type="text"] {
+    font-size: 16px;
     max-height: 110px;
   }
 }
