@@ -1050,3 +1050,8 @@
 
   boot();
 })();
+const input = document.querySelector("textarea, .prompt-input, input[type='text']");
+if (input) input.placeholder = "Welcome home, sir.";
+
+const empty = document.querySelector(".ready-screen, .empty-state, .preset-grid, .starter-cards");
+if (empty) empty.innerHTML = "Welcome home, sir.";
