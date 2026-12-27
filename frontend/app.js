@@ -1059,48 +1059,45 @@ if (empty) empty.innerHTML = "Welcome home, sir.";
 (() => {
   const welcomeEl = document.getElementById("welcomeState");
   const streamEl = document.getElementById("chatStream");
-  const sourceCore = document.getElementById("reactorCore");
-  const sourceSvg = sourceCore?.querySelector(".reactor-svg");
-  if (!welcomeEl || !streamEl || !sourceCore || !sourceSvg) return;
+  const sourceSvg = document.querySelector("#reactorCore .reactor-svg");
+  if (!welcomeEl || !streamEl) return;
 
   function buildWelcomeHud() {
     if (welcomeEl.dataset.imHudReady === "1") return;
     welcomeEl.dataset.imHudReady = "1";
 
+    const clonedSvg = sourceSvg ? sourceSvg.cloneNode(true) : null;
     welcomeEl.innerHTML = `
-      <div class="im-hud-stage">
-        <div class="im-hud-layer" aria-hidden="true"></div>
-        <div class="im-hud-reactor reactor-stage" aria-hidden="true"></div>
-      </div>
+      <div class="im-hud-silhouette"></div>
+      <div class="im-hud-reactor" aria-hidden="true"></div>
+      <div class="im-hud-greeting">Welcome home, sir.</div>
+      <div class="im-hud-sub">Systems online. Awaiting your command.</div>
     `;
 
     const mount = welcomeEl.querySelector(".im-hud-reactor");
-    const clonedSvg = sourceSvg.cloneNode(true);
-    clonedSvg.removeAttribute("id");
-    mount.appendChild(clonedSvg);
-    mount.dataset.state = sourceCore.dataset.state || "idle";
+    if (mount && clonedSvg) {
+      clonedSvg.removeAttribute("id");
+      mount.appendChild(clonedSvg);
+    }
   }
 
   function syncWelcomeVisibility() {
-    if (streamEl.querySelector(".msg")) {
-      welcomeEl.classList.add("hidden");
-      return;
-    }
+    const hasMessages = Array.from(streamEl.children).some(
+      (child) => child.id !== "welcomeState" && !child.classList.contains("hidden")
+    );
 
-    buildWelcomeHud();
-    welcomeEl.classList.remove("hidden");
+    if (hasMessages) {
+      welcomeEl.classList.add("hidden");
+    } else {
+      buildWelcomeHud();
+      welcomeEl.classList.remove("hidden");
+    }
   }
 
   syncWelcomeVisibility();
 
   const observer = new MutationObserver(syncWelcomeVisibility);
-  observer.observe(streamEl, { childList: true, subtree: true });
-
-  const stateObserver = new MutationObserver(() => {
-    const mount = welcomeEl.querySelector(".im-hud-reactor");
-    if (mount) mount.dataset.state = sourceCore.dataset.state || "idle";
-  });
-  stateObserver.observe(sourceCore, { attributes: true, attributeFilter: ["data-state"] });
+  observer.observe(streamEl, { childList: true, subtree: false });
 
   const form = document.getElementById("commandForm");
   if (form) {
