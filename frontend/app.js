@@ -1062,14 +1062,23 @@ if (empty) empty.innerHTML = "Welcome home, sir.";
   const sourceSvg = document.querySelector("#reactorCore .reactor-svg");
   if (!welcomeEl || !streamEl) return;
 
+ /* === Iron Man PNG + Center Arc Reactor Slot (Auto-hides on chat) === */
+(() => {
+  const welcomeEl = document.getElementById("welcomeState");
+  const streamEl = document.getElementById("chatStream");
+  const sourceSvg = document.querySelector("#reactorCore .reactor-svg");
+  if (!welcomeEl || !streamEl) return;
+
   function buildWelcomeHud() {
     if (welcomeEl.dataset.imHudReady === "1") return;
     welcomeEl.dataset.imHudReady = "1";
 
     const clonedSvg = sourceSvg ? sourceSvg.cloneNode(true) : null;
     welcomeEl.innerHTML = `
-      <div class="im-hud-silhouette"></div>
-      <div class="im-hud-reactor" aria-hidden="true"></div>
+      <div class="im-hud-stage">
+        <div class="im-hud-layer" aria-hidden="true"></div>
+        <div class="im-hud-reactor" aria-hidden="true"></div>
+      </div>
       <div class="im-hud-greeting">Welcome home, sir.</div>
       <div class="im-hud-sub">Systems online. Awaiting your command.</div>
     `;
@@ -1095,9 +1104,10 @@ if (empty) empty.innerHTML = "Welcome home, sir.";
   }
 
   syncWelcomeVisibility();
-
-  const observer = new MutationObserver(syncWelcomeVisibility);
-  observer.observe(streamEl, { childList: true, subtree: false });
+  new MutationObserver(syncWelcomeVisibility).observe(streamEl, {
+    childList: true,
+    subtree: false,
+  });
 
   const form = document.getElementById("commandForm");
   if (form) {
