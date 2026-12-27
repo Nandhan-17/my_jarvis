@@ -1937,149 +1937,63 @@ body {
     padding: 0 13px;
   }
 }
-
-/* === JARVIS Final Mobile Layout & Scroll Fix === */
-html,
-body,
-#root,
-#app,
-.app,
-.app-shell,
-.jarvis-shell,
-main {
-  height: 100dvh;
-  max-height: 100dvh;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  background: #040b12;
-  overscroll-behavior: none;
-}
-
-.topbar,
-.top-bar,
-.command-header,
-.jarvis-topbar,
-.idle-strip,
-.status-strip,
-.standby-banner,
-.ready-screen,
-.empty-state,
-.preset-grid,
-.starter-cards,
-.directive-dots,
-.mic-btn,
-.voice-btn,
-[data-mic] {
-  display: none !important;
-}
-
-.jarvis-hero-row,
-.composer,
-.input-dock,
-.chat-input-bar,
-.footer-composer {
-  flex: 0 0 auto;
-  flex-shrink: 0;
-}
-
-.chat-feed,
-.messages,
-.conversation,
-.chat-history {
-  flex: 1 1 0%;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-y: contain;
-  touch-action: pan-y;
-  padding: 14px 12px 18px;
-}
-
-@media (max-width: 768px) {
-  .jarvis-hero-row .arc-reactor,
-  .jarvis-hero-row .core-emblem,
-  .jarvis-hero-row .reactor-ring,
-  .jarvis-hero-row .arc-ring {
-    width: 84px;
-    height: 84px;
-    min-width: 84px;
-  }
-
-  .message,
-  .bubble,
-  .chat-row,
-  .msg-card {
-    font-size: 16px;
-    line-height: 1.55;
-  }
-
-  textarea,
-  .prompt-input,
-  input[type="text"] {
-    font-size: 16px;
-    max-height: 110px;
-  }
-}
-/* === Iron Man Welcome HUD (Empty State Only) === */
+/* === Iron Man Chest Arc Reactor Exact Alignment === */
 #welcomeState {
   position: relative;
-  min-height: 320px;
-  border-radius: var(--radius-lg);
-  padding: 24px 18px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  background: radial-gradient(circle at 50% 42%, rgba(34, 211, 238, 0.14), rgba(4, 12, 24, 0.92) 72%);
-  border: 1px solid rgba(34, 211, 238, 0.24);
-}
-
-.im-hud-silhouette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 120px 150px at 50% 28%, rgba(126, 249, 255, 0.12), transparent 72%),
-    radial-gradient(ellipse 220px 130px at 50% 62%, rgba(20, 184, 166, 0.12), transparent 75%);
-}
-
-.im-hud-reactor {
-  position: relative;
-  z-index: 2;
-  width: 112px;
-  height: 112px;
+  width: 100%;
+  max-width: none;
+  flex: 0 1 auto;
+  margin: auto;
+  padding: 0;
   display: grid;
   place-items: center;
+  background: transparent;
+  border: 0;
+  overflow: visible;
 }
 
-.im-hud-reactor .reactor-svg {
-  width: 112px;
-  height: 112px;
-}
-
-.im-hud-greeting {
+#welcomeState .im-hud-stage {
   position: relative;
-  z-index: 2;
-  margin-top: 16px;
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--cyan-bright);
+  width: min(100%, 460px, calc(62vh * 720 / 925));
+  aspect-ratio: 720 / 925;
 }
 
-.im-hud-sub {
-  position: relative;
+#welcomeState .im-hud-layer {
+  position: absolute;
+  inset: 0;
+  background-image: url("./ironman-hud.png");
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+  opacity: 0.92;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  z-index: 1;
+}
+
+#welcomeState .im-hud-reactor {
+  /* Alignment example for this asset: --chest-x: 50%; --chest-y: 51.3%; --chest-size: 17%. */
+  --chest-x: 50%;
+  --chest-y: 51.3%;
+  --chest-size: 17%;
+  position: absolute;
+  left: var(--chest-x);
+  top: var(--chest-y);
   z-index: 2;
-  margin-top: 4px;
-  font-size: 12.5px;
-  color: var(--text-muted);
+  width: var(--chest-size);
+  height: auto;
+  flex: none;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  mix-blend-mode: normal;
+}
+
+#welcomeState .im-hud-reactor .reactor-svg {
+  width: 100%;
+  height: 100%;
 }
 
 #chatStream {
